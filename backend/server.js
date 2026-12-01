@@ -354,6 +354,10 @@ insertItem.run(req.params.id, item.product_id || null, item.product_name,
 
   const order = db.prepare('SELECT * FROM orders WHERE id=?').get(req.params.id);
   const savedItems = db.prepare('SELECT * FROM order_items WHERE order_id=? ORDER BY id ASC').all(req.params.id);
+  // Commercial Invoices copy the Order's value when they are generated, so an
+  // Order edited afterwards left them with a stale total (shown on the
+  // Commercial Invoice list and Financial). Keep not-yet-paid ones in sync.
+  db.prepare("UPDATE commercial_invoices SET total=? WHERE order_id=? AND COALESCE(status,'Pending') != 'Paid'").run(order.value, req.params.id);
   res.json({ ...order, items: savedItems });
 });
 
@@ -881,6 +885,15 @@ function redactCommercialStatus(req, row) {
   const { status, paid_amount, paid_date, ...rest } = row;
   return rest;
 }
+
+// One-time (idempotent) backfill: bring not-yet-paid Commercial Invoices back
+// in line with their Order's current value (see the sync in PUT /api/orders).
+try {
+  db.prepare(`UPDATE commercial_invoices
+    SET total = (SELECT o.value FROM orders o WHERE o.id = commercial_invoices.order_id)
+    WHERE order_id IS NOT NULL AND COALESCE(status,'Pending') != 'Paid'
+      AND EXISTS (SELECT 1 FROM orders o WHERE o.id = commercial_invoices.order_id AND o.value IS NOT NULL AND o.value != commercial_invoices.total)`).run();
+} catch (e) { console.error('Commercial invoice total backfill failed:', e.message); }
 
 app.get('/api/commercial-invoices', (req, res) => {
   const rows = db.prepare(`
