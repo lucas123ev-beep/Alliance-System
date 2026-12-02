@@ -334,9 +334,11 @@ function renderPackingList(params) {
 
     ${sectionsHtml}
 
-    <div class="section-bar" style="margin-top:10px;">${icon("user", "#fff")}Shipment Details</div>
-    <div style="padding:10px 14px;">
-      ${partyBlocks}
+    <div class="keep-together">
+      <div class="section-bar" style="margin-top:10px;">${icon("user", "#fff")}Shipment Details</div>
+      <div style="padding:10px 14px;">
+        ${partyBlocks}
+      </div>
     </div>
   `;
 

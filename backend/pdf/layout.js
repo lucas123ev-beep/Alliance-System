@@ -162,7 +162,14 @@ function baseCss(accent = NAVY) {
        Importer-Consignee), each its own light card with a navy heading row
        — matches the reference's card-style footer instead of a plain
        bordered two-column table. */
-    .footer-grid { display: flex; gap: 12px; margin-top: 12px; align-items: stretch; }
+    /* The whole footer block (Order Information / Bank / Importer / totals /
+       signature) must never be split across two pages — if it doesn't fit
+       in what's left of the page it moves to the next one as one piece.
+       Both properties are needed (Chrome's PDF engine honors the legacy
+       page-break-inside on some versions, break-inside on others). */
+    .footer-grid { display: flex; gap: 12px; margin-top: 12px; align-items: stretch; break-inside: avoid; page-break-inside: avoid; }
+    .footer-grid > div, .footer-grid .card, .total-box, .sig-box { break-inside: avoid; page-break-inside: avoid; }
+    .keep-together { break-inside: avoid; page-break-inside: avoid; }
     .footer-grid .card { flex: 1; background: #f7f8fa; border-radius: 8px; padding: 10px 12px; }
     .footer-grid .card-title { font-weight: bold; color: ${accent}; margin: 0 0 5px; font-size: 9px; }
     .footer-grid .card p { margin: 2px 0; }
