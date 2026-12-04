@@ -69,7 +69,7 @@ const PERMISSIONS = {
   // Commercial Invoices screen itself, for max who already has that
   // screen), hideMargin hides the Real Margin indicator on Products.
   keke: {
-    screens: ["dashboard", "quotations", "samples", "products", "suppliers"],
+    screens: ["dashboard", "quotations", "orders", "samples", "products", "suppliers"],
     hideCommercialStatus: true, hideMargin: true,
   },
   amber: {
