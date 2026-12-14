@@ -6711,6 +6711,7 @@ setMedia(prev => [...prev, ...results.filter(Boolean)]);
   </Select>
 </Field>
 <Field label="Specifications"><Textarea value={f.specifications || ""} onChange={set("specifications")} /></Field>
+        <Field label="Packing List Description"><Textarea value={f.packing_description || ""} onChange={set("packing_description")} placeholder="e.g. 1x 40' High Cube — 840 Rolls | Gross Weight: 25,930 kg | Net Weight: 25,090 kg | CBM: 68.00" /></Field>
         <Field label="Notes"><Textarea value={f.notes} onChange={set("notes")} /></Field>
 
         <Field label="Photos / Videos / Files">

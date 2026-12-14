@@ -1360,12 +1360,12 @@ app.post('/api/quotations/:id/comments', guardScreen('quotations'), (req, res) =
 });
 
 app.post('/api/quotations', guardScreen('quotations'), (req, res) => {
- const { number, client, suppliers, currency, deadline, price_validity, port_of_loading, port_of_discharge, freight_value, insurance_value, acquisition_company, specifications, notes, status, media, items, total, target_price, questionnaire } = req.body;
+ const { number, client, suppliers, currency, deadline, price_validity, port_of_loading, port_of_discharge, freight_value, insurance_value, acquisition_company, specifications, notes, status, media, items, total, target_price, questionnaire, packing_description } = req.body;
   try {
     const result = db.prepare(`
-      INSERT INTO quotations (number, client, suppliers, currency, deadline, price_validity, port_of_loading, port_of_discharge, freight_value, insurance_value, acquisition_company, specifications, notes, status, media, items, total, target_price, questionnaire, updated_by)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-`).run(number, client, suppliers, currency || 'USD', deadline, price_validity || null, port_of_loading || null, port_of_discharge || null, freight_value || null, insurance_value || null, acquisition_company || '', specifications, notes, status || 'Open', media || null, items || null, total || null, target_price || null, questionnaire || null, actorName(req));
+      INSERT INTO quotations (number, client, suppliers, currency, deadline, price_validity, port_of_loading, port_of_discharge, freight_value, insurance_value, acquisition_company, specifications, notes, status, media, items, total, target_price, questionnaire, packing_description, updated_by)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+`).run(number, client, suppliers, currency || 'USD', deadline, price_validity || null, port_of_loading || null, port_of_discharge || null, freight_value || null, insurance_value || null, acquisition_company || '', specifications, notes, status || 'Open', media || null, items || null, total || null, target_price || null, questionnaire || null, packing_description || null, actorName(req));
     res.status(201).json(db.prepare('SELECT * FROM quotations WHERE id=?').get(result.lastInsertRowid));
   } catch(err) {
     res.status(400).json({ error: err.message });
@@ -1373,11 +1373,11 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 });
 
 app.put('/api/quotations/:id', guardScreen('quotations'), (req, res) => {
-  const { number, client, suppliers, currency, deadline, price_validity, port_of_loading, port_of_discharge, freight_value, insurance_value, acquisition_company, specifications, notes, status, media, items, total, target_price, questionnaire } = req.body;
+  const { number, client, suppliers, currency, deadline, price_validity, port_of_loading, port_of_discharge, freight_value, insurance_value, acquisition_company, specifications, notes, status, media, items, total, target_price, questionnaire, packing_description } = req.body;
   db.prepare(`
-    UPDATE quotations SET number=?, client=?, suppliers=?, currency=?, deadline=?, price_validity=?, port_of_loading=?, port_of_discharge=?, freight_value=?, insurance_value=?, acquisition_company=?, specifications=?, notes=?, status=?, media=?, items=?, total=?, target_price=?, questionnaire=?, updated_by=?
+    UPDATE quotations SET number=?, client=?, suppliers=?, currency=?, deadline=?, price_validity=?, port_of_loading=?, port_of_discharge=?, freight_value=?, insurance_value=?, acquisition_company=?, specifications=?, notes=?, status=?, media=?, items=?, total=?, target_price=?, questionnaire=?, packing_description=?, updated_by=?
     WHERE id=?
-  `).run(number, client, suppliers, currency, deadline, price_validity || null, port_of_loading || null, port_of_discharge || null, freight_value || null, insurance_value || null, acquisition_company || '', specifications, notes, status, media || null, items || null, total || null, target_price || null, questionnaire || null, actorName(req), req.params.id);
+  `).run(number, client, suppliers, currency, deadline, price_validity || null, port_of_loading || null, port_of_discharge || null, freight_value || null, insurance_value || null, acquisition_company || '', specifications, notes, status, media || null, items || null, total || null, target_price || null, questionnaire || null, packing_description || null, actorName(req), req.params.id);
   res.json(db.prepare('SELECT * FROM quotations WHERE id=?').get(req.params.id));
 });
 
@@ -1417,6 +1417,7 @@ app.get('/api/quotations/:id/pdf', async (req, res) => {
       totalAmount,
       freightValue: q.freight_value,
       insuranceValue: q.insurance_value,
+      packingDescription: q.packing_description,
       acq,
     });
 

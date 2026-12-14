@@ -29,7 +29,7 @@ const ACQ = require("./acquisitionCompanies");
 //     instead of the older ambiguous "both companies stacked" header used
 //     when no decision has been made yet at Quotation stage.
 function renderQuotation(params) {
-  const { number, date, client, priceValidity, portOfLoading, portOfDischarge, currency, items, totalAmount, freightValue, insuranceValue, acq } = params;
+  const { number, date, client, priceValidity, portOfLoading, portOfDischarge, currency, items, totalAmount, freightValue, insuranceValue, packingDescription, acq } = params;
 
   // Picks navy/HKAG vs. gray/Ningbo for every icon() call below — no-op
   // (stays navy) when acq is null, matching the multi-company header case.
@@ -80,6 +80,14 @@ function renderQuotation(params) {
         ${partyCard("Client", client || {}, "flex:1;")}
       </div>
     </div>
+
+    ${packingDescription && String(packingDescription).trim() ? `
+    <div class="footer-grid" style="margin-top:10px;">
+      <div class="card">
+        <div class="card-title">${icon("file")}Packing List Description</div>
+        <p>${escapeHtml(String(packingDescription).trim()).replace(/\r?\n/g, "<br>")}</p>
+      </div>
+    </div>` : ""}
 
     <div class="footer-note">This Quotation is issued for reference purposes only, does not constitute a sales contract, and is subject to change without prior notice${priceValidity ? ` after ${escapeHtml(fmtDateLong(priceValidity))}` : ""}.</div>
   `;

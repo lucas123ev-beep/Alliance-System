@@ -632,6 +632,8 @@ const migrations = [
   ['supplier_contracts', 'media', 'TEXT'],
   ['commercial_invoices', 'media', 'TEXT'],
   ['quotations', 'insurance_value', "TEXT DEFAULT ''"],
+  // Free-text Packing List description typed by hand on a Quotation (printed on its PDF).
+  ['quotations', 'packing_description', 'TEXT'],
   ['orders', 'insurance_value', "TEXT DEFAULT ''"],
   ['proformas', 'insurance_value', "TEXT DEFAULT ''"],
   ['orders', 'acquisition_company', "TEXT DEFAULT ''"],
