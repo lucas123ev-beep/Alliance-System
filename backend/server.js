@@ -559,7 +559,10 @@ async function getFxRates() {
 
 app.get('/api/exchange-rates', async (req, res) => {
   try {
-    const { rates, date, stale } = await getFxRates();
+    // ?date=YYYY-MM-DD returns that day's historical rate (used so a
+    // product's Real Margin keeps the rate from when its prices were set).
+    const wanted = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? req.query.date : null;
+    const { rates, date, stale } = wanted ? await getFxRatesForDate(wanted) : await getFxRates();
     res.json({ base: 'USD', date, stale, rates });
   } catch (err) {
     res.status(502).json({ error: 'Could not fetch exchange rates', message: err.message });

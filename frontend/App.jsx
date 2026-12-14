@@ -4561,6 +4561,27 @@ useEffect(() => {
   api("/exchange-rates").then(setFx).catch(() => setFxError(true));
 }, []);
 
+// For an existing product, Real Margin must use the exchange rate of the day
+// its Cost/Sale prices were registered (latest price-history entry), not
+// today's rate — otherwise the margin keeps drifting every day with the
+// currency. If the person edits the prices/currencies in this form the live
+// rate is used again, since the numbers are new as of today.
+const [fxHist, setFxHist] = useState(null);
+useEffect(() => {
+  if (!initial?.id) return;
+  api(`/products/${initial.id}/price-history`).then(rows => {
+    const last = Array.isArray(rows) && rows.length ? rows[rows.length - 1] : null;
+    const d = last?.changed_at ? String(last.changed_at).slice(0, 10) : null;
+    if (d) api(`/exchange-rates?date=${d}`).then(setFxHist).catch(() => {});
+  }).catch(() => {});
+}, [initial?.id]);
+const pricesUnchanged = !!initial?.id
+  && String(f.unit_cost ?? "") === String(initial.unit_cost ?? "")
+  && String(f.sale_price ?? "") === String(initial.sale_price ?? "")
+  && (f.cost_currency || "USD") === (initial.cost_currency || "USD")
+  && (f.sale_currency || "USD") === (initial.sale_currency || "USD");
+const fxEff = pricesUnchanged && fxHist ? fxHist : fx;
+
 const handleUpload = async (e) => {
   const files = Array.from(e.target.files);
   setUploading(true);
@@ -4663,7 +4684,7 @@ const handleSalePctChange = (e) => {
   let costInSaleCur = null;
   if (costNum > 0) {
     if (costCur === saleCur) costInSaleCur = costNum;
-    else if (fx?.rates?.[costCur] && fx?.rates?.[saleCur]) costInSaleCur = (costNum / fx.rates[costCur]) * fx.rates[saleCur];
+    else if (fxEff?.rates?.[costCur] && fxEff?.rates?.[saleCur]) costInSaleCur = (costNum / fxEff.rates[costCur]) * fxEff.rates[saleCur];
   }
   const vatPct = parseFloat(f.vat_pct) || 0;
   const canCalc = costInSaleCur != null && costInSaleCur > 0 && !isNaN(pct);
@@ -4803,8 +4824,8 @@ const handleSalePerLiterChange = (e) => {
   if (costNum > 0) {
     if (costCur === saleCur) {
       costInSaleCur = costNum;
-    } else if (fx?.rates?.[costCur] && fx?.rates?.[saleCur]) {
-      costInSaleCur = (costNum / fx.rates[costCur]) * fx.rates[saleCur];
+    } else if (fxEff?.rates?.[costCur] && fxEff?.rates?.[saleCur]) {
+      costInSaleCur = (costNum / fxEff.rates[costCur]) * fxEff.rates[saleCur];
     }
   }
   const realMarginPct = (costInSaleCur != null && costInSaleCur > 0 && saleNum > 0)
@@ -5161,7 +5182,7 @@ const handleSalePerLiterChange = (e) => {
         {costInSaleCur != null
           ? <div>{currencyLabel(costCur)} {costNum.toFixed(2)} ≈ {currencyLabel(saleCur)} {costInSaleCur.toFixed(2)}</div>
           : <div>{fxError ? t("Could not load exchange rate.") : t("Loading exchange rate...")}</div>}
-        {fx?.date && <div>{t("Rate date")}: {fx.date}{fx.stale ? ` (${t("cached")})` : ""}</div>}
+        {fxEff?.date && <div>{t("Rate date")}: {fxEff.date}{fxEff.stale ? ` (${t("cached")})` : ""}</div>}
       </div>
     )}
   </div>
@@ -8132,6 +8153,7 @@ function OrderProfitModal({ order, onClose }) {
             <StatCard label="Total Cost" value={fmt(data.totalCost, data.currency)} color="#ef4444" />
             <StatCard label="Agent Cost" value={fmt(data.agentCost, data.currency)} color="#94a3b8" />
             <StatCard label="Freight Cost" value={fmt(data.freightCost, data.currency)} color="#94a3b8" />
+            {data.freightRevenue > 0 && <StatCard label="Freight Charged to Client (in Total Sale)" value={fmt(data.freightRevenue, data.currency)} color="#10b981" />}
             <StatCard label="Loading Cost" value={fmt(data.loadingCost, data.currency)} color="#94a3b8" />
             {/* Recoverable input-tax credit on the registered product cost —
                 same convention as the Real Margin box on the Product form
