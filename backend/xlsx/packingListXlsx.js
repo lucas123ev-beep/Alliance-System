@@ -246,7 +246,7 @@ function buildPackingListWorkbook(params) {
 
   const anyTextile = items.some(isTextileItem);
   const grandTotalRow = sheet.addRow([
-    `GRAND TOTAL:   ${anyTextile ? `Length: ${fmtNumber(totals.totalLength, 0)}   |   ` : ""}${grandPalletTotal(items, containers) ? `Packages: ${palletsText(grandPalletTotal(items, containers))}` : `${packageLabel(items)}: ${packagesText(items, totals.totalRoll)}`}   |   Gross Weight: ${fmtNumber(totals.totalGrossWeight, 3)} kg   |   Net Weight: ${fmtNumber(totals.totalNetWeight, 3)} kg   |   CBM: ${fmtNumber(totals.totalCbm, 2)}`,
+    `GRAND TOTAL:   ${anyTextile ? `Length: ${fmtNumber(sumOf(items, "totalLength"), 0)}   |   ` : ""}${grandPalletTotal(items, containers) ? `Packages: ${palletsText(grandPalletTotal(items, containers))}` : `${packageLabel(items)}: ${packagesText(items, totals.totalRoll)}`}   |   Gross Weight: ${fmtNumber(sumOf(items, "grossWeight"), 3)} kg   |   Net Weight: ${fmtNumber(sumOf(items, "netWeight"), 3)} kg   |   CBM: ${fmtNumber(sumOf(items, "cbm"), 2)}`,
   ]);
   sheet.mergeCells(grandTotalRow.number, 1, grandTotalRow.number, NUM_COLS);
   grandTotalRow.font = { bold: true };

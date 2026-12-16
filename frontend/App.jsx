@@ -7689,8 +7689,8 @@ function PackingListForm({ initial, onSave, onClose, onDelete }) {
     }), { totalLength: 0, totalRoll: 0, totalGrossWeight: 0, totalNetWeight: 0, totalCbm: 0 });
     // Round away floating-point artifacts (e.g. 67.49999999999999).
     totals.totalLength = Math.round(totals.totalLength * 100) / 100;
-    totals.totalGrossWeight = Math.round(totals.totalGrossWeight * 10) / 10;
-    totals.totalNetWeight = Math.round(totals.totalNetWeight * 10) / 10;
+    totals.totalGrossWeight = Math.round(totals.totalGrossWeight * 1000) / 1000;
+    totals.totalNetWeight = Math.round(totals.totalNetWeight * 1000) / 1000;
     totals.totalCbm = Math.round(totals.totalCbm * 100) / 100;
     return {
       ...prev, _items: items, items_json: JSON.stringify(items),

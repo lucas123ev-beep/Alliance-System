@@ -284,11 +284,11 @@ function renderPackingList(params) {
       <tbody>
         <tr class="totals-row">
           <td>GRAND TOTAL:</td>
-          ${anyTextile ? `<td class="num">Length: ${fmtNumber(totals.totalLength, 0)}</td>` : ""}
+          ${anyTextile ? `<td class="num">Length: ${fmtNumber(sumOf(items, "totalLength"), 0)}</td>` : ""}
           <td class="num">${grandPalletTotal(items, containers) ? "Packages: " + palletsText(grandPalletTotal(items, containers)) : `${packageLabel(items)}: ${packagesText(items, totals.totalRoll)}`}</td>
-          <td class="num">Gross Weight: ${fmtNumber(totals.totalGrossWeight, 3)} kg</td>
-          <td class="num">Net Weight: ${fmtNumber(totals.totalNetWeight, 3)} kg</td>
-          <td class="num">CBM: ${fmtNumber(totals.totalCbm, 2)}</td>
+          <td class="num">Gross Weight: ${fmtNumber(sumOf(items, "grossWeight"), 3)} kg</td>
+          <td class="num">Net Weight: ${fmtNumber(sumOf(items, "netWeight"), 3)} kg</td>
+          <td class="num">CBM: ${fmtNumber(sumOf(items, "cbm"), 2)}</td>
         </tr>
       </tbody>
     </table>
