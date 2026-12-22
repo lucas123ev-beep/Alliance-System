@@ -99,6 +99,7 @@ async function getLogoUrl() {
     const result = await cloudinary.uploader.upload(LOGO_DATA_URI, {
       public_id: 'exportflow/branding/hkag-logo-email',
       overwrite: true,
+      invalidate: true, // purge the CDN copy so a new logo shows up right away
       resource_type: 'image',
     });
     cachedLogoUrl = result.secure_url;
