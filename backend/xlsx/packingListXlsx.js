@@ -195,10 +195,10 @@ function buildPackingListWorkbook(params) {
       textileItems.forEach(item => {
         addTableDataRow([
           item.description, itemDescription(item), itemColor(item), item.width || "—", item.weightSpec || "—",
-          fmtNumber(item.totalLength, 0), fmtNumber(item.roll, 0), fmtNumber(item.grossWeight, 3), fmtNumber(item.netWeight, 3), fmtNumber(item.cbm, 2),
+          fmtNumber(item.totalLength, 2), fmtNumber(item.roll, 0), fmtNumber(item.grossWeight, 3), fmtNumber(item.netWeight, 3), fmtNumber(item.cbm, 2),
         ]);
       });
-      addTotalsRow("SUBTOTAL:", ["", "", "", "", fmtNumber(sumOf(textileItems, "totalLength"), 0), fmtNumber(sumOf(textileItems, "roll"), 0), fmtNumber(sumOf(textileItems, "grossWeight"), 3), fmtNumber(sumOf(textileItems, "netWeight"), 3), fmtNumber(sumOf(textileItems, "cbm"), 2)]);
+      addTotalsRow("SUBTOTAL:", ["", "", "", "", fmtNumber(sumOf(textileItems, "totalLength"), 2), fmtNumber(sumOf(textileItems, "roll"), 0), fmtNumber(sumOf(textileItems, "grossWeight"), 3), fmtNumber(sumOf(textileItems, "netWeight"), 3), fmtNumber(sumOf(textileItems, "cbm"), 2)]);
       sheet.addRow([]);
     }
     otherGroups.forEach(group => {
@@ -232,7 +232,7 @@ function buildPackingListWorkbook(params) {
       const containerHasTextile = containerItems.some(isTextileItem);
       addTotalsRow(
         "TOTAL:",
-        [containerHasTextile ? `Length: ${fmtNumber(sumOf(containerItems, "totalLength"), 0)}` : "", "", "",
+        [containerHasTextile ? `Length: ${fmtNumber(sumOf(containerItems, "totalLength"), 2)}` : "", "", "",
           (palletCount(c) ? `Packages: ${palletsText(palletCount(c))}` : `${packageLabel(containerItems)}: ${packagesText(containerItems)}`),
           `Gross Weight: ${fmtNumber(sumOf(containerItems, "grossWeight"), 3)} kg`, "",
           `Net Weight: ${fmtNumber(sumOf(containerItems, "netWeight"), 3)} kg`, "",
@@ -246,7 +246,7 @@ function buildPackingListWorkbook(params) {
 
   const anyTextile = items.some(isTextileItem);
   const grandTotalRow = sheet.addRow([
-    `GRAND TOTAL:   ${anyTextile ? `Length: ${fmtNumber(sumOf(items, "totalLength"), 0)}   |   ` : ""}${grandPalletTotal(items, containers) ? `Packages: ${palletsText(grandPalletTotal(items, containers))}` : `${packageLabel(items)}: ${packagesText(items, totals.totalRoll)}`}   |   Gross Weight: ${fmtNumber(sumOf(items, "grossWeight"), 3)} kg   |   Net Weight: ${fmtNumber(sumOf(items, "netWeight"), 3)} kg   |   CBM: ${fmtNumber(sumOf(items, "cbm"), 2)}`,
+    `GRAND TOTAL:   ${anyTextile ? `Length: ${fmtNumber(sumOf(items, "totalLength"), 2)}   |   ` : ""}${grandPalletTotal(items, containers) ? `Packages: ${palletsText(grandPalletTotal(items, containers))}` : `${packageLabel(items)}: ${packagesText(items, totals.totalRoll)}`}   |   Gross Weight: ${fmtNumber(sumOf(items, "grossWeight"), 3)} kg   |   Net Weight: ${fmtNumber(sumOf(items, "netWeight"), 3)} kg   |   CBM: ${fmtNumber(sumOf(items, "cbm"), 2)}`,
   ]);
   sheet.mergeCells(grandTotalRow.number, 1, grandTotalRow.number, NUM_COLS);
   grandTotalRow.font = { bold: true };

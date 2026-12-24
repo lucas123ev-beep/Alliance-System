@@ -126,7 +126,7 @@ function renderSalesInvoice(params) {
   // separate table below — when the order mixes both kinds of goods, Total
   // Length takes priority since it's the primary quoted measure.
   const summaryLabel = textileItems.length > 0
-    ? `Total Length: ${fmtNumber(totalLength, 0)} m`
+    ? `Total Length: ${fmtNumber(totalLength, 2)} m`
     : `Total Quantity: ${(parseFloat(totalQuantity) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`;
 
   // Both totals share ONE cell (not split across two stretched-apart

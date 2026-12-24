@@ -80,7 +80,7 @@ function renderItemSections(items, currency, opts = {}) {
       <td class="center">${escapeHtml(item.color || "—")}${item.clientColorCode ? `<div style="font-size:10px; color:#666; margin-top:2px;">${escapeHtml(item.clientColorCode)}</div>` : ""}</td>
       ${showThickness ? thicknessCell(item) : ""}
       <td class="center">${escapeHtml(item.weightSpec || "—")}</td>
-      <td class="num">${fmtNumber(item.totalLength, 0)}</td>
+      <td class="num">${fmtNumber(item.totalLength, 2)}</td>
       <td class="num">${fmtMoney(item.unitPrice, currency)}</td>
       <td class="num">${fmtMoney(item.total, currency)}</td>
     </tr>

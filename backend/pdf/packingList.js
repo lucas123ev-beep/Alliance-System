@@ -99,7 +99,7 @@ function renderItemSections(items) {
       <td class="center">${escapeHtml(item.color || "—")}${item.clientColorCode ? `<div style="font-size:10px; color:#666; margin-top:2px;">${escapeHtml(item.clientColorCode)}</div>` : ""}</td>
       <td class="center">${escapeHtml(item.width || "—")}</td>
       <td class="center">${escapeHtml(item.weightSpec || "—")}</td>
-      <td class="num">${fmtNumber(item.totalLength, 0)}</td>
+      <td class="num">${fmtNumber(item.totalLength, 2)}</td>
       <td class="num">${fmtNumber(item.roll, 0)}</td>
       <td class="num">${fmtNumber(item.grossWeight, 3)}</td>
       <td class="num">${fmtNumber(item.netWeight, 3)}</td>
@@ -152,7 +152,7 @@ function renderItemSections(items) {
         ${textileRows}
         <tr class="totals-row">
           <td colspan="5">SUBTOTAL:</td>
-          <td class="num">${fmtNumber(sumOf(textileItems, "totalLength"), 0)}</td>
+          <td class="num">${fmtNumber(sumOf(textileItems, "totalLength"), 2)}</td>
           <td class="num">${fmtNumber(sumOf(textileItems, "roll"), 0)}</td>
           <td class="num">${fmtNumber(sumOf(textileItems, "grossWeight"), 3)}</td>
           <td class="num">${fmtNumber(sumOf(textileItems, "netWeight"), 3)}</td>
@@ -260,7 +260,7 @@ function renderPackingList(params) {
           <tbody>
             <tr class="totals-row">
               <td>TOTAL:</td>
-              ${containerHasTextile ? `<td class="num">Length: ${fmtNumber(sumOf(containerItems, "totalLength"), 0)}</td>` : ""}
+              ${containerHasTextile ? `<td class="num">Length: ${fmtNumber(sumOf(containerItems, "totalLength"), 2)}</td>` : ""}
               <td class="num">${palletCount(c) ? "Packages: " + palletsText(palletCount(c)) : `${packageLabel(containerItems)}: ${packagesText(containerItems)}`}</td>
               <td class="num">Gross Weight: ${fmtNumber(sumOf(containerItems, "grossWeight"), 3)} kg</td>
               <td class="num">Net Weight: ${fmtNumber(sumOf(containerItems, "netWeight"), 3)} kg</td>
@@ -284,7 +284,7 @@ function renderPackingList(params) {
       <tbody>
         <tr class="totals-row">
           <td>GRAND TOTAL:</td>
-          ${anyTextile ? `<td class="num">Length: ${fmtNumber(sumOf(items, "totalLength"), 0)}</td>` : ""}
+          ${anyTextile ? `<td class="num">Length: ${fmtNumber(sumOf(items, "totalLength"), 2)}</td>` : ""}
           <td class="num">${grandPalletTotal(items, containers) ? "Packages: " + palletsText(grandPalletTotal(items, containers)) : `${packageLabel(items)}: ${packagesText(items, totals.totalRoll)}`}</td>
           <td class="num">Gross Weight: ${fmtNumber(sumOf(items, "grossWeight"), 3)} kg</td>
           <td class="num">Net Weight: ${fmtNumber(sumOf(items, "netWeight"), 3)} kg</td>

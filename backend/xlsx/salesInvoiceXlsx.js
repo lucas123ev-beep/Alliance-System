@@ -308,7 +308,7 @@ function buildSalesInvoiceWorkbook(params) {
     textileItems.forEach(item => {
       addTableDataRow([
         item.description, itemDescription(item), itemColor(item), item.thickness || "—", item.weightSpec || "—",
-        fmtNumber(item.totalLength, 0), fmtMoney(item.unitPrice, currency), fmtMoney(item.total, currency),
+        fmtNumber(item.totalLength, 2), fmtMoney(item.unitPrice, currency), fmtMoney(item.total, currency),
       ]);
     });
     sheet.addRow([]);
@@ -349,7 +349,7 @@ function buildSalesInvoiceWorkbook(params) {
     costRow.getCell(1).alignment = { horizontal: "right" };
   });
   const summaryLabel = textileItems.length > 0
-    ? `Total Length: ${fmtNumber(totalLength, 0)} m`
+    ? `Total Length: ${fmtNumber(totalLength, 2)} m`
     : `Total Quantity: ${(parseFloat(totalQuantity) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`;
   const summaryRow = sheet.addRow([`${summaryLabel}   |   Grand Total Amount: ${fmtMoney(grandTotal, currency)}`]);
   sheet.mergeCells(summaryRow.number, 1, summaryRow.number, NUM_COLS);
